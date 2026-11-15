@@ -1,0 +1,22 @@
+{
+  "city": "austin-tx",
+  "osm_relation_id": 113314,
+  "release": "2026-10-21.0",
+  "boundary_geometry": "MultiPolygon",
+  "industries": {
+    "restaurant": {
+      "file": "data/austin-tx-overture-restaurant.json",
+      "records": 4489,
+      "operating_status_unknown": 790,
+      "dropped_closed": 298,
+      "bytes": 2907968
+    },
+    "real_estate": {
+      "file": "data/austin-tx-overture-real_estate.json",
+      "records": 3983,
+      "operating_status_unknown": 1393,
+      "dropped_closed": 273,
+      "bytes": 2509885
+    }
+  }
+}

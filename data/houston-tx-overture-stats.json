@@ -1,0 +1,22 @@
+{
+  "city": "houston-tx",
+  "osm_relation_id": 2688911,
+  "release": "2026-10-21.0",
+  "boundary_geometry": "MultiPolygon",
+  "industries": {
+    "restaurant": {
+      "file": "data/houston-tx-overture-restaurant.json",
+      "records": 9096,
+      "operating_status_unknown": 1427,
+      "dropped_closed": 562,
+      "bytes": 5896411
+    },
+    "real_estate": {
+      "file": "data/houston-tx-overture-real_estate.json",
+      "records": 5763,
+      "operating_status_unknown": 1971,
+      "dropped_closed": 555,
+      "bytes": 3616007
+    }
+  }
+}
