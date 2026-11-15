@@ -1,0 +1,2 @@
+# Overture build only (scripts/build_overture.py). The OSM build needs osmium-tool, not Python packages.
+duckdb>=1.3,<3

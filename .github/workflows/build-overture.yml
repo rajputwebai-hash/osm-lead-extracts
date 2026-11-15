@@ -1,0 +1,62 @@
+name: Build Overture Places extracts
+
+on:
+  workflow_dispatch:
+    inputs:
+      cities:
+        description: 'Registry keys from cities.json, comma-separated (e.g. austin-tx,houston-tx), or "all"'
+        required: false
+        default: 'all'
+      release:
+        description: 'Overture release (e.g. 2026-10-21.0). Empty = latest from the STAC catalog'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+# Same group as the OSM build so the two never push at the same time.
+concurrency:
+  group: build-extracts
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install requirements
+        run: pip install -r requirements.txt
+
+      - name: Validate the selected cities
+        env:
+          CITIES: ${{ inputs.cities }}
+        run: python scripts/resolve_city.py select --cities "${CITIES:-all}"
+
+      - name: Build Overture extracts for the selected cities
+        env:
+          CITIES: ${{ inputs.cities }}
+          OVERTURE_RELEASE: ${{ inputs.release }}
+        run: python scripts/build_overture.py --cities "${CITIES:-all}"
+
+      - name: Commit Overture data (or failure diagnostics) if output changed
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/*-overture-*.json diagnostics 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "No data changes; nothing to commit."
+          else
+            git commit -m "Update Overture extracts / diagnostics (run ${GITHUB_RUN_ID})"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+          fi

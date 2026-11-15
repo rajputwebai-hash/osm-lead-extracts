@@ -2,6 +2,11 @@ name: Build OSM extracts
 
 on:
   workflow_dispatch:
+    inputs:
+      cities:
+        description: 'Registry keys from cities.json, comma-separated (e.g. austin-tx), or "all"'
+        required: false
+        default: 'all'
 
 permissions:
   contents: write
@@ -23,10 +28,12 @@ jobs:
           sudo apt-get install -y osmium-tool
           osmium --version
 
-      - name: Build every city listed in cities.json
+      - name: Build the selected cities (default: every city listed in cities.json)
+        env:
+          CITIES: ${{ inputs.cities }}
         run: |
           failed=0
-          for slug in $(python3 -c "import json; print(' '.join(json.load(open('cities.json'))))"); do
+          for slug in $(python3 scripts/resolve_city.py select --cities "${CITIES:-all}"); do
             echo "=== $slug ==="
             python3 scripts/build_extract.py "$slug" || { echo "FAILED: $slug"; failed=1; }
           done
